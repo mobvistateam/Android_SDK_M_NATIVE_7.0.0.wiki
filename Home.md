@@ -10,7 +10,7 @@ The "M" version of MobvistaSDK.
 
 ## 接入前的准备
 * 1.导入MVSDK.jar到项目libs中
-* 3.配置sdk所需相关权限，如下：
+* 2.配置sdk所需相关权限，如下：
 Under the main manifest tag, add the following permissions:
 ```xml
     <uses-permission android:name="android.permission.INTERNET" />
