@@ -125,7 +125,7 @@ Sample：
 **Entity Detail: Campaign**
 ```java
 
-    private long id;
+    private String id;
 
     private String appName;       //app name of this Campaign
 
