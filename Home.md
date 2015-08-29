@@ -1,0 +1,153 @@
+###Mobvista SDk M
+
+###V7.0.0
+
+The "M" version of MobvistaSDK.
+    
+## SDK功能简介
+* 1.native接入形式，即通过sdk的接口获取数据并且由开发者自行选择如何显示广告
+* 3.聚合FaceBook广告功能
+
+## 接入前的准备
+* 1.导入MVSDK.jar到项目libs中
+* 3.配置sdk所需相关权限，如下：
+Under the main manifest tag, add the following permissions:
+```xml
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+```
+* 3.配置sdk服务service，如下：
+And in application tag, add the following service:'
+```xml
+    <!-- MobvistaSDK *begin* -->
+    <service android:name="com.mobvista.msdk.shell.MVService" >
+            <intent-filter>
+                <action android:name="com.mobvista.msdk.download.action" />
+            </intent-filter>
+    </service>
+    <!-- MobvistaSDK *end* -->
+```
+    
+    
+## FaceBook聚合功能特殊说明
+**FaceBook 需要 安卓API版本在 9 或者 9以上**
+
+## SDK的初始化和销毁
+* 1.建议开发者在Application中初始化sdk，即调用
+    MobVistaSDK sdk = MobVistaSDKFactory.getMobVistaSDK();
+    Map<String,String> map = sdk.getMVConfigurationMap(String appId,String appKey)
+    sdk.init(map, Application application);
+初始化中没有任何网络等操作在后台执行，只是需要初始化sdk必要类
+* 2.建议开发者在app需要完全退出的时候销毁sdk,MobvistaAd.release()；
+
+## Native数据接口接入方法  
+1.确保sdk已经初始化   
+2.初始化
+     MvNativeHandler nativeHandle = new MvNativeHandler(properties, this);
+     //如果需要facebookPlacementId作用于当次请求，可以设置如下参数替换全局facebookPlacementId，如果不设置则用初始化的        facebookPlacementId
+     Map<String,Object> properties = MvNativeHandler.getNativeProperties("12");
+     properties.put(MobVistaConstans.ID_FACE_BOOK_PLACEMENT, "1611993839047594_1614040148842963");
+     nativeHandle = new MvNativeHandler(properties, this);
+3.添加回调，通过MvNativeHandler.setAdListener(NativeAdListener)和MvNativeHandler.setTrackingListener(NativeTrackingListener)设置请求回调
+4.通过MvNativeHandler的load方法加载数据   
+5. 通过registerView(View view)注册广告显示的view到sdk，后续会在这个view点击的时候直接跳转广告展示  
+6. 在Activity的ondestroy方法中，通过MvNativeHandler的release()方法释放MvNativeHandler
+    
+Sample：
+```java
+ //STEP1: Initialization the SDK
+  MobVistaSDK sdk = MobVistaSDKFactory.getMobVistaSDK();
+  Map<String,String> map = sdk.getMVConfigurationMap("19343", "7c22942b749fe6a6e361b675e96b3ee9");
+  sdk.init(map, this);
+ //STEP2: new nativeController
+  Map<String,Object> properties = MvNativeHandler.getNativeProperties("12");
+  properties.put(MobVistaConstans.ID_FACE_BOOK_PLACEMENT, "1611993839047594_1614040148842963");
+  nativeHandle = new MvNativeHandler(properties, this);
+  nativeHandle.setAdListener(new NativeAdListener() {
+			
+			@Override
+			public void onAdLoaded(Campaign campaign) {
+				Log.e("", "onAdLoaded");
+			}
+			
+			@Override
+			public void onAdLoadError(String message) {
+				Log.e("", "onAdLoadError");
+			}
+			
+			@Override
+			public void onAdClick(Campaign campaign) {
+				Log.e("", "onAdClick");
+			}
+		});
+  nativeHandle.setTrackingListener(new NativeTrackingListener() {
+			
+			@Override
+			public void onStartRedirection(Campaign campaign, String url) {
+				// TODO Auto-generated method stub
+				
+			}
+			
+			@Override
+			public void onRedirectionFailed(Campaign campaign, String url) {
+				// TODO Auto-generated method stub
+				
+			}
+			
+			@Override
+			public void onFinishRedirection(Campaign campaign, String url) {
+				// TODO Auto-generated method stub
+				
+			}
+			
+			@Override
+			public void onDownloadStart(Campaign campaign) {
+				// TODO Auto-generated method stub
+				
+			}
+			
+			@Override
+			public void onDownloadFinish(Campaign campaign) {
+				// TODO Auto-generated method stub
+				
+			}
+		});
+ //STEP3: Load native ad
+ nativeHandle.load();
+ //STEP4: when UI is ready, register your view to SDK and Let SDK to handle the tracking.
+ nativeHandle.registerView(btn2click);
+ //STEP5: release the nativeController
+ nativeAd.release();
+```
+
+**Entity Detail: Campaign**
+```java
+
+    private long id;
+
+    private String appName;       //app name of this Campaign
+
+    private String appDesc;       //app description
+
+    private String iconUrl;       //icon url
+
+    private String imageUrl;      //image url
+	
+    public String adCall;        //the string to show in the clickbutton
+
+
+```
+
+## 混淆sdk
+建议开发者在混淆代码的时候添加如下代码到混淆规则中： 
+
+```
+-keepattributes Signature 
+-keepattributes *Annotation*
+-keep class com.mobvista.** {*; } 
+-keep interface com.mobvista.** {*; } 
+-keep class android.support.v4.** { *; }
+-keep class android.app.**{*;}
+```
