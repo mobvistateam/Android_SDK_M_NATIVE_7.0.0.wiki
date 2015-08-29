@@ -6,7 +6,7 @@ The "M" version of MobvistaSDK.
     
 ## SDK功能简介
 * 1.native接入形式，即通过sdk的接口获取数据并且由开发者自行选择如何显示广告
-* 3.聚合FaceBook广告功能
+* 2.聚合FaceBook广告功能
 
 ## 接入前的准备
 * 1.导入MVSDK.jar到项目libs中
